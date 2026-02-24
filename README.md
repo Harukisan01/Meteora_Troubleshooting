@@ -1,7 +1,14 @@
-# Meteora_Troubleshooting — Documentazione
+# Troubleshooting — Documentazione
 
 > Strumento diagnostico **100% locale** per Windows Autopilot e Intune.  
 > Nessuna chiamata di rete. Legge solo registro, WMI, filesystem e Scheduled Task.
+## ⚡ Avvio rapido da GitHub
+
+Esegui questo comando in **qualsiasi** terminale PowerShell (5 o 7), senza scaricare nulla manualmente:
+
+```powershell
+Invoke-RestMethod -Uri "https://raw.githubusercontent.com/Harukisan01/Meteora_Troubleshooting/refs/heads/main/start.ps1" | Invoke-Expression
+```
 
 ---
 
