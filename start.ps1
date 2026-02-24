@@ -1,7 +1,7 @@
 
 <#PSScriptInfo
 
-.VERSION 1.0.0
+.VERSION 0.7.0  BETA
 
 .GUID 4a9e2d7b-3f81-4c62-b5a9-8e1d0f3c7a25
 
