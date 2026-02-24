@@ -32,7 +32,6 @@ v1.0.0 (2026-02-24) - Release iniziale Progetto Meteora. Diagnostica locale Auto
 
 #>
 
-#Requires -Version 7.0
 <#
 .SYNOPSIS
     Script di diagnostica avanzata per il Progetto Meteora - Windows Autopilot & Intune.
@@ -70,6 +69,21 @@ param(
     [switch]$LogOnly,
     [switch]$SkipImeDeepScan
 )
+
+# Auto-launcher: se lo script e' avviato da PS5, si rilancia in pwsh (PS7)
+if ($PSVersionTable.PSVersion.Major -lt 7) {
+    $pwshCmd = Get-Command pwsh -ErrorAction SilentlyContinue
+    $pwsh    = if ($pwshCmd) { $pwshCmd.Source } else { $null }
+    if (-not $pwsh) {
+        Write-Warning 'PowerShell 7 non trovato. Installa pwsh da: https://aka.ms/PSWindows'
+        exit 1
+    }
+    $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath)
+    if ($PSBoundParameters['LogOnly'])         { $argList += '-LogOnly' }
+    if ($PSBoundParameters['SkipImeDeepScan']) { $argList += '-SkipImeDeepScan' }
+    Start-Process -FilePath $pwsh -ArgumentList $argList -Wait -NoNewWindow
+    exit
+}
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -884,7 +898,10 @@ try {
 catch {
     Write-DiagnosticEntry "ERRORE CRITICO nello script diagnostico: $($_.Exception.Message)" -Level Error
     Write-DiagnosticEntry "StackTrace: $($_.ScriptStackTrace)" -Level Detail
+    Write-Host ''
+    Read-Host '  Premi INVIO per chiudere'
     exit 1
 }
 
-exit 0
+Write-Host ''
+Read-Host '  Premi INVIO per chiudere'
