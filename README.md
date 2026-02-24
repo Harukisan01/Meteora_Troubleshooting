@@ -105,15 +105,3 @@ Stampa un riepilogo con tipo enrollment, stato MDM, conteggio errori IME e perco
 | `·` grigio | Dettaglio tecnico |
 
 ---
-
-## Pubblicazione su PowerShell Gallery
-
-```powershell
-.\scripts\Diagnostics\_publish_to_gallery.ps1 -NuGetApiKey "la-tua-api-key"
-```
-
-Una volta pubblicato:
-```powershell
-Install-Script -Name Meteora_Troubleshooting -Force
-Meteora_Troubleshooting.ps1
-```
