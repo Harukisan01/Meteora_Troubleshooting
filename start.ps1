@@ -139,34 +139,56 @@ function Write-DiagnosticEntry {
     $timestamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
     $logEntry = "[$timestamp] [$Level] $Message"
 
-    # Mappatura livello -> colore console (Success=Green, Warning=Yellow, Error=Red)
+    $iconMap = @{
+        Success = [char]0x2713  # ✓
+        Warning = [char]0x26A0  # ⚠
+        Error   = [char]0x2717  # ✗
+        Info    = [char]0x25CF  # ●
+        Header  = [char]0x25B8  # ▸
+        Detail  = [char]0x00B7  # ·
+    }
     $colorMap = @{
         Success = 'Green'
         Warning = 'Yellow'
         Error   = 'Red'
         Info    = 'Cyan'
         Header  = 'Magenta'
-        Detail  = 'Gray'
+        Detail  = 'DarkGray'
     }
 
     if (-not $LogOnly) {
-        Write-Host $logEntry -ForegroundColor $colorMap[$Level]
+        $icon = $iconMap[$Level]
+        $color = $colorMap[$Level]
+        Write-Host "  $icon " -NoNewline -ForegroundColor $color
+        Write-Host $Message   -ForegroundColor $color
     }
 
-    # Scrittura nel file di log (sempre, indipendentemente da -LogOnly)
     Add-Content -Path $METEORA_LOG_FILE -Value $logEntry -ErrorAction SilentlyContinue
 }
 
 function Write-SectionHeader {
     <#
     .SYNOPSIS
-        Stampa un'intestazione di sezione visivamente separata.
+        Stampa un'intestazione di sezione con bordi box-drawing.
     #>
     param([string]$Title)
-    $separator = '=' * 72
-    Write-DiagnosticEntry $separator               -Level Header
-    Write-DiagnosticEntry "  >> $Title"            -Level Header
-    Write-DiagnosticEntry $separator               -Level Header
+
+    $border = [string][char]0x2550 * 68
+    $inner = "  $([char]0x25C8)  $Title"
+    $pad = 68 - $inner.Length
+    $padStr = ' ' * [Math]::Max(0, $pad)
+    $tl = [char]0x2554; $tr = [char]0x2557
+    $bl = [char]0x255A; $br = [char]0x255D
+    $vb = [char]0x2551
+
+    Write-Host ''
+    Write-Host "  $tl$border$tr" -ForegroundColor DarkCyan
+    Write-Host "  $vb$inner$padStr$vb" -ForegroundColor White
+    Write-Host "  $bl$border$br" -ForegroundColor DarkCyan
+    Write-Host ''
+
+    $ts = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
+    Add-Content -Path $METEORA_LOG_FILE -Value "[$ts] [Header] >> $Title" -ErrorAction SilentlyContinue
 }
 
 # ==============================================================================
@@ -370,7 +392,7 @@ function Invoke-ImeLogDeepScan {
     Write-SectionHeader "ANALISI LOG IME (DEEP SCAN)"
 
     if (-not (Test-Path $IME_LOG_FOLDER)) {
-        Write-DiagnosticEntry "Cartella log IME non trovata: $IME_LOG_FOLDER" -Level Error
+        Write-DiagnosticEntry "Cartella log IME non trovata: $IME_LOG_FOLDER" -Level Warning
         Write-DiagnosticEntry "Verificare che IntuneManagementExtension sia installato." -Level Warning
         return
     }
@@ -800,14 +822,16 @@ function Write-DiagnosticSummary {
 
 # Intestazione dello script
 $banner = @"
-
-  ██████████████████████████████████████████████████████████████████████
-  █                                                                      █
-  █   PROGETTO METEORA - Diagnostica Avanzata Autopilot/Intune           █
-  █   Versione : 1.0.0  |  PowerShell 7+                                 █
-  █                                                                      █
-  ██████████████████████████████████████████████████████████████████████
-
+  
+  ╔══════════════════════════════════════════════════════════════════════╗
+  ║                                                                      ║
+  ║    P  R  O  G  E  T  T  O     M  E  T  E  O  R  A                  ║
+  ║    ──────────────────────────────────────────────────────────────    ║
+  ║    Diagnostica Avanzata  ·  Windows Autopilot & Intune              ║
+  ║    Versione 1.0.0   ·   PowerShell 7+   ·   DevOps Team            ║
+  ║                                                                      ║
+  ╚══════════════════════════════════════════════════════════════════════╝
+  
 "@
 
 if (-not $LogOnly) {
