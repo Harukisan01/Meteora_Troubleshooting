@@ -605,35 +605,14 @@ function Start-ExportLogs {
         return
     }
 
-    # Extract CAB to a folder so diagnostic scripts can read the files
-    $extractFolder = Join-Path $cabFolder "AutopilotLogs-$pcName"
-    if (Test-Path $extractFolder) {
-        Remove-Item $extractFolder -Recurse -Force -ErrorAction SilentlyContinue
-    }
-    New-Item -Path $extractFolder -Type Directory -Force | Out-Null
+    # Auto-select Autopilot Diagnostics (the CAB is Autopilot data, not IME)
+    $comboScript.SelectedIndex = 1
 
-    Set-UIBusy -Busy $true -Message "Extracting CAB to $extractFolder ..."
-    try {
-        $expandProc = Start-Process -FilePath "expand.exe" `
-            -ArgumentList "`"$cabPath`" -F:* `"$extractFolder`"" `
-            -PassThru -Wait -NoNewWindow
-        if ($expandProc.ExitCode -eq 0 -and (Get-ChildItem $extractFolder | Measure-Object).Count -gt 0) {
-            Set-UIBusy -Busy $false -Message ([char]0x2713 + "  Logs exported and extracted to $extractFolder")
-            $lblStatus.ForeColor = $colSuccess
-            # Fill the extracted folder path so the user can click Analyze Path
-            $textBox.Text = $extractFolder
-        }
-        else {
-            Set-UIBusy -Busy $false -Message ([char]0x2717 + "  CAB extraction failed. CAB saved at $cabPath")
-            $lblStatus.ForeColor = $colWarning
-            $textBox.Text = $cabPath
-        }
-    }
-    catch {
-        Set-UIBusy -Busy $false -Message ([char]0x2717 + "  Extraction error: $_. CAB saved at $cabPath")
-        $lblStatus.ForeColor = $colWarning
-        $textBox.Text = $cabPath
-    }
+    # Fill the CAB path — Autopilot scripts accept it directly via -ZIPFile / -File
+    $textBox.Text = $cabPath
+
+    Set-UIBusy -Busy $false -Message ([char]0x2713 + "  Logs exported to $cabPath - click Analyze Path to diagnose")
+    $lblStatus.ForeColor = $colSuccess
 }
 
 #########################################################################################
